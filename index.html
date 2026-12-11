@@ -30,7 +30,7 @@
     } else {
       var f = document.createElement('iframe');
       f.src = LINK_DO_APP;
-      f.allow = 'clipboard-write; fullscreen';
+      f.allow = 'clipboard-write; fullscreen; web-share; autoplay';
       document.body.appendChild(f);
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register("sw.js?v=3");
