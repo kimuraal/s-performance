@@ -30,9 +30,23 @@
     } else {
       var f = document.createElement('iframe');
       f.src = LINK_DO_APP;
-      f.allow = 'clipboard-write; fullscreen';
+      f.allow = 'clipboard-write; fullscreen; web-share; autoplay';
       document.body.appendChild(f);
     }
+    // Retrospectiva em vídeo: o app (dentro do quadro do Google) manda o arquivo para esta página,
+    // que abre o "Compartilhar" do celular com o vídeo (dentro do quadro o navegador não deixa).
+    window.addEventListener('message', function (e) {
+      var d = e.data, host = '';
+      try { host = new URL(e.origin).hostname; } catch (x) {}
+      if (!d || d.tipo !== 'sperf-compartilhar' || !/\.googleusercontent\.com$/.test(host)) return;
+      var responder = function (r) { try { e.source.postMessage({ tipo: 'sperf-compartilhar-resp', id: d.id, r: r }, e.origin); } catch (x) {} };
+      var dados = { files: [d.arquivo], text: d.texto };
+      var pode = false;
+      try { pode = !!(navigator.canShare && navigator.canShare(dados)); } catch (x) {}
+      if (!pode) return responder('sem-suporte');
+      navigator.share(dados).then(function () { responder('ok'); }, function (err) { responder(err && err.name === 'AbortError' ? 'cancelado' : 'erro'); });
+      responder('abrindo');
+    });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register("sw.js?v=3");
   </script>
 </body>
